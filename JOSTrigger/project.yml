@@ -1,0 +1,61 @@
+# XcodeGen spec — 產生 JOSTrigger.xcodeproj
+# 使用方式（Mac）：
+#   brew install xcodegen
+#   cd JOSTrigger && xcodegen generate && open JOSTrigger.xcodeproj
+# 之後在 Xcode > Signing & Capabilities 將兩個 target 的 Team 設為你的 Personal Team，
+# 並把 bundle ID 前綴改成你自己的（PRODUCT_BUNDLE_PREFIX）。
+name: JOSTrigger
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    PRODUCT_BUNDLE_PREFIX: com.example.jostrigger   # ← 改成唯一值，例如 com.<yourname>.jostrigger
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""                            # ← 填 Personal Team ID，或在 Xcode 內選
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  JOSTrigger:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - target: JOSTriggerCapture
+        embed: true
+        codeSign: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: JOS Trigger
+        UILaunchScreen: {}
+        NSCameraUsageDescription: "JOS Trigger 僅為了讓系統允許從 Camera Control 啟動本 App；不拍照、不錄影、不儲存任何影像。"
+        LSApplicationQueriesSchemes: [shortcuts]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PRODUCT_BUNDLE_PREFIX)
+
+  JOSTriggerCapture:
+    type: extensionkit-extension
+    platform: iOS
+    sources:
+      - CaptureExtension
+      - Shared
+    info:
+      path: CaptureExtension/Info.plist
+      properties:
+        CFBundleDisplayName: JOS Trigger
+        NSCameraUsageDescription: "JOS Trigger 僅為了讓系統允許從 Camera Control 啟動本 App；不拍照、不錄影、不儲存任何影像。"
+        EXAppExtensionAttributes:
+          EXExtensionPointIdentifier: com.apple.securecapture
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PRODUCT_BUNDLE_PREFIX).capture
