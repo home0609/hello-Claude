@@ -110,7 +110,7 @@ cd JOSTrigger && xcodegen generate && open JOSTrigger.xcodeproj
 |---|---|---|
 | 只用公開 API | ✅ | 全部是公開 SDK 與官方 URL scheme |
 | 不繞過 iOS 安全機制 | ✅ | 鎖定狀態一律走系統的 Face ID／密碼流程 |
-| 不拍照、不錄影、不儲存影像 | ⚠️ **要請 Joseph 確認解讀** | 程式沒有快門，從不呼叫 `takePicture()`，也不寫入任何檔案。但系統要求 Extension 啟動**相機預覽**，所以按下時鏡頭會被短暫打開、綠燈會亮。如果規範是「連相機都不能打開」，這條路就是 **No-Go**。 |
+| 不拍照、不錄影、不儲存影像 | ✅（DR-01） | 沒有快門，從不呼叫 `takePicture()`，不寫入任何檔案。系統要求的相機預覽已經由 Joseph 核准為可接受（見 §9 DR-01）。 |
 | 不建立外部伺服器、不傳送資料 | ✅ | 沒有任何網路程式碼；Extension 也被系統禁止連網 |
 | 不修改既有捷徑 | ✅ | 只透過 `run-shortcut` 執行，不建立也不修改 |
 | 不碰公司資料或 Intune | ✅（程式面）⚠️（裝置面） | 如果測試機是 Intune 管理的公司 iPhone，**不要**為了測試去改 MDM 設定，請改用個人裝置 |
@@ -147,12 +147,25 @@ cd JOSTrigger && xcodegen generate && open JOSTrigger.xcodeproj
 
 ## 8. 建議的下一步
 
-1. Joseph 先決定兩件事：(a) 開啟相機預覽是否符合規範；(b) 測試機是個人裝置還是公司受管裝置。
+1. ~~(a) 開啟相機預覽是否符合規範~~ → 已核准（DR-01）。還沒決定的是 (b)：測試機是個人裝置，還是公司受管裝置。
 2. 在 Mac 上建置，依照 `docs/JOS-Trigger-Phase0-Device-Test-Checklist.md` 跑 T1–T9，目標 60 分鐘以內。
 3. 根據結果決定：
    - T2、T3、T5 都通過 → Go，進入 Phase 1：體驗優化，並評估付費帳號。
    - T2 或 T3 失敗 → **No-Go**，改用 Action Button 或 Back Tap。
    - 只有 T6（重複觸發）失敗 → 暫緩，等 iOS 修正，並追蹤 FB21966835。
+
+---
+
+## 9. Decision Record
+
+### DR-01 — 相機預覽視為符合 Governance
+- 日期：2026-12-23
+- 決策者：Joseph
+- 背景：Locked Capture Extension 必須顯示作用中的相機畫面，否則會被系統終止。
+- 決策：允許「只預覽」：按下按鍵時鏡頭會短暫開啟，綠燈會亮。
+- 邊界（仍然有效）：不提供快門 UI，不呼叫拍照或錄影 API，不寫入影像，Extension 不連網。
+- 驗證方式：Checklist T8。相簿沒有新增任何項目，Extension 的程式碼裡也沒有 `takePicture`、`startVideoCapture` 或任何檔案寫入。
+- 重新檢視的條件：如果之後要加入任何影像處理，或 Apple 要求必須實際拍攝，就要重新決策。
 
 ---
 
