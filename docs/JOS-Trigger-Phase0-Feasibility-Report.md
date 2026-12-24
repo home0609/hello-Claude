@@ -147,7 +147,7 @@ cd JOSTrigger && xcodegen generate && open JOSTrigger.xcodeproj
 
 ## 8. 建議的下一步
 
-1. ~~(a) 開啟相機預覽是否符合規範~~ → 已核准（DR-01）。還沒決定的是 (b)：測試機是個人裝置，還是公司受管裝置。
+1. ~~(a) 開啟相機預覽是否符合規範~~ → 已核准（DR-01）；~~(b) 測試機~~ → 個人 iPhone（DR-02）。
 2. 在 Mac 上建置，依照 `docs/JOS-Trigger-Phase0-Device-Test-Checklist.md` 跑 T1–T9，目標 60 分鐘以內。
 3. 根據結果決定：
    - T2、T3、T5 都通過 → Go，進入 Phase 1：體驗優化，並評估付費帳號。
@@ -166,6 +166,12 @@ cd JOSTrigger && xcodegen generate && open JOSTrigger.xcodeproj
 - 邊界（仍然有效）：不提供快門 UI，不呼叫拍照或錄影 API，不寫入影像，Extension 不連網。
 - 驗證方式：Checklist T8。相簿沒有新增任何項目，Extension 的程式碼裡也沒有 `takePicture`、`startVideoCapture` 或任何檔案寫入。
 - 重新檢視的條件：如果之後要加入任何影像處理，或 Apple 要求必須實際拍攝，就要重新決策。
+
+### DR-02 — 測試機使用個人 iPhone
+- 日期：2026-12-24
+- 決策者：Joseph
+- 決策：Phase 0 與 Phase 1 的真機測試只在個人 iPhone 上進行。不使用 Intune 管理的公司裝置，也不修改任何 MDM 設定。
+- 影響：開發者模式與 Personal Team 側載不受 MDM 限制；在 Apple ID 下使用免費簽署也不會碰到公司資料。
 
 ---
 
